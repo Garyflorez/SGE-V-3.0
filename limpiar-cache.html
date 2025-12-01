@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Limpieza de Cache de SGE V2.0</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; }
+        .success { color: green; font-weight: bold; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>Limpieza de Datos de Aplicación</h1>
+    <div id="statusMessage">Iniciando limpieza...</div>
+
+    <script>
+        const dbKey = 'school_db_v1';
+        const userKey = 'currentUser';
+        const oldDbKey = 'sql-wasm-db'; // Por si la versión anterior usaba este nombre
+        const message = document.getElementById('statusMessage');
+
+        try {
+            // Eliminar la Base de Datos persistente
+            localStorage.removeItem(dbKey);
+            localStorage.removeItem(oldDbKey);
+            
+            // Eliminar la sesión del Usuario
+            localStorage.removeItem(userKey);
+
+            message.innerHTML = `
+                <p class="success">✅ ¡Limpieza completa!</p>
+                <p>Se eliminaron las siguientes claves de localStorage:</p>
+                <ul>
+                    <li>${dbKey} (Base de Datos)</li>
+                    <li>${userKey} (Sesión de Usuario)</li>
+                </ul>
+                <p>Serás redirigido a la página de inicio de sesión en 3 segundos.</p>
+            `;
+            
+            // Redirigir a login para empezar desde cero
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 3000);
+
+        } catch (e) {
+            message.innerHTML = `
+                <p class="error">❌ Error durante la limpieza: ${e.message}</p>
+                <p>Por favor, intenta limpiar el caché del navegador manualmente.</p>
+            `;
+        }
+    </script>
+</body>
+</html>

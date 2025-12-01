@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión Escolar</title>
+
+    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <link rel="icon" href="data:,">
+
+    <script src="js/cache-buster.js"></script>
+</head>
+
+<body>
+    <div id="appLoader"
+        style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.95);z-index:9999;">
+        <div
+            style="text-align:center;max-width:320px;padding:18px;border-radius:8px;background:rgba(255,255,255,0.98);box-shadow:0 6px 30px rgba(0,0,0,0.12);">
+            <div style="font-size:28px;font-weight:700;color:#0b5cff;margin-bottom:8px">SGE</div>
+            <div id="appLoaderMessage" style="color:#444;margin-bottom:12px">Iniciando sistema, espere...</div>
+            <div style="height:6px;background:#eee;border-radius:999px;overflow:hidden;">
+                <div id="appLoaderBar" style="width:40%;height:6px;background:#0b5cff;transition:width 600ms ease;">
+                </div>
+            </div>
+            <div style="margin-top:10px;font-size:12px;color:#666">Si la carga tarda, revisa la consola (F12).</div>
+        </div>
+    </div>
+
+    <div class="app-container">
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title">SGE v2.0</h1>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-menu">
+                <ul class="menu-list">
+                    <li class="menu-item active" data-tab="dashboard">
+                        <a href="#" class="menu-link">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span class="menu-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="menu-item" data-tab="instituciones">
+                        <a href="#" class="menu-link">
+                            <i class="fas fa-university"></i>
+                            <span class="menu-text">Instituciones</span>
+                        </a>
+                    </li>
+                    <li class="menu-item" data-tab="docentes">
+                        <a href="#" class="menu-link">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span class="menu-text">Docentes</span>
+                        </a>
+                    </li>
+                    <li class="menu-item" data-tab="matriculas">
+                        <a href="#" class="menu-link">
+                            <i class="fas fa-user-graduate"></i>
+                            <span class="menu-text">Matrículas</span>
+                        </a>
+                    </li>
+                    <li class="menu-item" data-tab="academicos">
+                        <a href="#" class="menu-link">
+                            <i class="fas fa-book-reader"></i>
+                            <span class="menu-text">Académicos</span>
+                        </a>
+                    </li>
+                    <li class="menu-item" data-tab="calificaciones">
+                        <a href="#" class="menu-link">
+                            <i class="fas fa-clipboard-check"></i>
+                            <span class="menu-text">Calificaciones</span>
+                        </a>
+                    </li>
+                    <li class="menu-item" data-tab="reportes">
+                        <a href="reportes.html" class="menu-link" target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-chart-bar"></i>
+                            <span class="menu-text">Reportes</span>
+                        </a>
+                    </li>
+                    <li class="menu-item" data-tab="usuarios">
+                        <a href="#" class="menu-link">
+                            <i class="fas fa-users-cog"></i>
+                            <span class="menu-text">Usuarios</span>
+                        </a>
+                    </li>
+                    <li class="menu-item" data-tab="backup">
+                        <a href="#" class="menu-link">
+                            <i class="fas fa-database"></i>
+                            <span class="menu-text">Backup</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name" id="userName">Cargando...</span>
+                        <span class="user-role" id="userRole">...</span>
+                    </div>
+                </div>
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </aside>
+
+        <script src="js/loader.js"></script>
+
+        <main class="main-content" id="mainContent">
+
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-sidebar-toggle" id="mobileSidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 class="page-title" id="pageTitle">Dashboard</h2>
+                </div>
+                <div class="header-right">
+                    <div class="notification-bell" id="notificationBell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+
+                    <div class="notification-panel" id="notificationPanel" style="display: none;">
+                        <div class="panel-header">
+                            <h4>Notificaciones</h4>
+                        </div>
+                        <div class="panel-body">
+                            <ul class="notification-list">
+                                <li class="notification-item unread">
+                                    <i class="fas fa-user-plus"></i>
+                                    <div class="notification-content">
+                                        <p class="activity-text">Nueva matrícula registrada</p>
+                                        <span class="time">Hace 5 minutos</span>
+                                    </div>
+                                </li>
+                                <li class="notification-item">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                    <div class="notification-content">
+                                        <p class="activity-text">Nuevo docente registrado</p>
+                                        <span class="time">Hace 1 hora</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="panel-footer">
+                            <a href="#">Ver todas</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="content-area">
+
+                <div class="tab-content active" id="dashboard-tab">
+                    <div class="dashboard-container">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+                                <div class="stat-info">
+                                    <h3 id="totalStudents">0</h3>
+                                    <p>Estudiantes Activos</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                                <div class="stat-info">
+                                    <h3 id="totalTeachers">0</h3>
+                                    <p>Docentes Activos</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-school"></i></div>
+                                <div class="stat-info">
+                                    <h3 id="totalCampus">0</h3>
+                                    <p>Sedes</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon"><i class="fas fa-door-open"></i></div>
+                                <div class="stat-info">
+                                    <h3 id="totalClassrooms">0</h3>
+                                    <p>Salones</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-content">
+                            <div class="dashboard-section">
+                                <h2>Actividad Reciente</h2>
+                                <div class="activity-list">
+                                    <div class="activity-item">
+                                        <div class="activity-icon"><i class="fas fa-info-circle"></i></div>
+                                        <div class="activity-details">
+                                            <p class="activity-text">Bienvenido al sistema SGE v2.0</p>
+                                            <p class="activity-time">Ahora</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="instituciones-tab">
+                    <div class="section-header">
+                        <h2>Gestión de Instituciones</h2>
+                        <button class="btn-primary" id="newInstitutionBtn">
+                            <i class="fas fa-plus"></i> Nueva Institución
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>NIT</th>
+                                    <th>Dirección</th>
+                                    <th>Teléfono</th>
+                                    <th>Sedes</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="institutionsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="docentes-tab">
+                    <div class="section-header">
+                        <h2>Gestión de Docentes</h2>
+                        <button class="btn-primary" id="newTeacherBtn">
+                            <i class="fas fa-plus"></i> Nuevo Docente
+                        </button>
+                    </div>
+                    <div class="search-filter-container">
+                        <div class="search-box">
+                            <input type="text" id="teacherSearch" placeholder="Buscar por nombre o identificación...">
+                            <button class="search-btn"><i class="fas fa-search"></i></button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Identificación</th>
+                                    <th>Especialidad</th>
+                                    <th>Vinculación</th>
+                                    <th>Email</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teachersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="matriculas-tab">
+                    <div class="section-header">
+                        <h2>Gestión de Matrículas</h2>
+                        <button class="btn-primary" id="newStudentBtn">
+                            <i class="fas fa-plus"></i> Nueva Matrícula
+                        </button>
+                    </div>
+                    <div class="search-filter-container">
+                        <div class="search-box">
+                            <input type="text" id="studentSearch" placeholder="Buscar por nombre o identificación...">
+                            <button class="search-btn"><i class="fas fa-search"></i></button>
+                        </div>
+                        <div class="filter-options">
+                            <select id="gradeFilter">
+                                <option value="">Todos los grados</option>
+                            </select>
+                            <select id="statusFilter">
+                                <option value="">Todos los estados</option>
+                                <option value="Activa">Activa</option>
+                                <option value="Retirado">Retirado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre Completo</th>
+                                    <th>Identificación</th>
+                                    <th>Grado</th>
+                                    <th>Salón</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="academicos-tab">
+                    <div class="tabs-container">
+                        <nav class="tab-navigation">
+                            <button class="tab-btn active" data-subtab="grados">Grados</button>
+                            <button class="tab-btn" data-subtab="salones">Salones</button>
+                            <button class="tab-btn" data-subtab="materias">Materias</button>
+                            <button class="tab-btn" data-subtab="años">Años Escolares</button>
+                            <button class="tab-btn" data-subtab="periodos">Períodos</button>
+                            <button class="tab-btn" data-subtab="sedes">Sedes</button>
+                            <button class="tab-btn" data-subtab="asignaciones">Asignaciones Docentes</button>
+                        </nav>
+
+                        <div class="tab-content-container">
+
+                            <div class="subtab-content active" id="grados-subtab">
+                                <div class="section-header">
+                                    <h2>Gestión de Grados</h2>
+                                    <button class="btn-primary" id="newGradeBtn"><i class="fas fa-plus"></i> Nuevo
+                                        Grado</button>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Nivel</th>
+                                                <th>Materias</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="gradesTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="subtab-content" id="sedes-subtab">
+                                <div class="section-header">
+                                    <h2>Gestión de Sedes</h2>
+                                    <button class="btn-primary" id="newSedeBtn"><i class="fas fa-plus"></i> Nueva
+                                        Sede</button>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Institución</th>
+                                                <th>Dirección</th>
+                                                <th>Teléfono</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="sedesTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="subtab-content" id="salones-subtab">
+                                <div class="section-header">
+                                    <h2>Gestión de Salones</h2>
+                                    <button class="btn-primary" id="newClassroomBtn"><i class="fas fa-plus"></i> Nuevo
+                                        Salón</button>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Sede</th>
+                                                <th>Grados</th>
+                                                <th>Capacidad</th>
+                                                <th>Director de Grupo</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="classroomsTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="subtab-content" id="materias-subtab">
+                                <div class="section-header">
+                                    <h2>Gestión de Materias</h2>
+                                    <button class="btn-primary" id="newSubjectBtn"><i class="fas fa-plus"></i> Nueva
+                                        Materia</button>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Código</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="subjectsTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="subtab-content" id="años-subtab">
+                                <div class="section-header">
+                                    <h2>Años Escolares</h2>
+                                    <button class="btn-primary" id="newSchoolYearBtn"><i class="fas fa-plus"></i> Nuevo
+                                        Año Escolar</button>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Fecha Inicio</th>
+                                                <th>Fecha Fin</th>
+                                                <th>Estado</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="schoolYearsTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="subtab-content" id="periodos-subtab">
+                                <div class="section-header">
+                                    <h2>Períodos Académicos</h2>
+                                    <button class="btn-primary" id="newPeriodBtn"><i class="fas fa-plus"></i> Nuevo
+                                        Período</button>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nombre</th>
+                                                <th>Año Escolar</th>
+                                                <th>Fecha Inicio</th>
+                                                <th>Fecha Fin</th>
+                                                <th>Estado</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="periodsTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="subtab-content" id="asignaciones-subtab">
+                                <div class="section-header">
+                                    <h2>Asignación de Docentes</h2>
+                                    <button class="btn-primary" id="newAssignmentBtn"><i class="fas fa-plus"></i> Nueva
+                                        Asignación</button>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Docente</th>
+                                                <th>Salón</th>
+                                                <th>Materia</th>
+                                                <th>Año Escolar</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="assignmentsTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="calificaciones-tab">
+                    <div class="section-header">
+                        <h2>Gestión de Calificaciones</h2>
+                        <button class="btn-primary" id="newGradeRegistrationBtn">
+                            <i class="fas fa-plus"></i> Registrar Calificación
+                        </button>
+                    </div>
+                    <div class="search-filter-container">
+                        <div class="filter-options">
+                            <select id="gradingClassroomFilter">
+                                <option value="">Filtrar por Salón</option>
+                            </select>
+                            <select id="gradingSubjectFilter">
+                                <option value="">Filtrar por Materia</option>
+                            </select>
+                            <select id="gradingPeriodFilter">
+                                <option value="">Filtrar por Período</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Est. ID</th>
+                                    <th>Estudiante</th>
+                                    <th>Materia</th>
+                                    <th>Período</th>
+                                    <th>Nota</th>
+                                    <th>Descripción</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="calificacionesTableBody"> </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="usuarios-tab">
+                    <div class="section-header">
+                        <h2>Gestión de Usuarios</h2>
+                        <button class="btn-primary" id="newUserBtn">
+                            <i class="fas fa-plus"></i> Nuevo Usuario
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Rol</th>
+                                    <th>Estado</th>
+                                    <th>Fecha Creación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="backup-tab">
+                    <div class="section-header">
+                        <h2>Copia de Seguridad</h2>
+                    </div>
+                    <div class="backup-controls" style="max-width:900px;">
+                        <div style="margin-bottom:12px; display:flex; gap:8px; align-items:center;">
+                            <button class="btn-primary" id="backupCreateNowBtn">Crear copia ahora</button>
+                            <label class="btn-secondary" style="display:inline-flex; align-items:center; gap:8px;">
+                                Importar archivo
+                                <input type="file" id="backupImportInput" accept="*/*" style="display:none">
+                            </label>
+                            <button class="btn-secondary" id="backupListRefreshBtn">Actualizar lista</button>
+                        </div>
+
+                        <div style="margin-bottom:12px;">
+                            <label for="backupScheduleSelect">Programar copias automáticas:</label>
+                            <select id="backupScheduleSelect" style="margin-left:8px;">
+                                <option value="off">Desactivado</option>
+                                <option value="5hours">Cada 5 horas</option>
+                                <option value="daily">Cada día</option>
+                                <option value="weekly">Cada semana</option>
+                            </select>
+                            <span id="backupNextRun" style="margin-left:12px;color:#666"></span>
+                        </div>
+
+                        <div>
+                            <h4>Copias guardadas en LocalStorage</h4>
+                            <div id="backupListContainer"
+                                style="max-height:300px; overflow:auto; border:1px solid #eee; padding:8px; background:#fff">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script src="js/modal-loader.js"></script>
+
+    <script src="js/api.js" type="module" defer></script>
+
+    <script src="js/utils.js" defer></script>
+    <script src="js/main.js" defer></script>
+
+    <script src="js/auth.js" type="module" defer></script>
+    <script src="js/dashboard.js" type="module" defer></script>
+
+    <script src="js/instituciones.js?v=4" type="module" defer></script>
+    <script src="js/docentes.js?v=4" type="module" defer></script>
+    <script src="js/matriculas.js?v=4" type="module" defer></script>
+    <script src="js/academicos.js?v=3" type="module" defer></script>
+
+    <script src="js/modules/academicos-grados.js" type="module" defer></script>
+    <script src="js/modules/academicos-sedes.js" type="module" defer></script>
+    <script src="js/modules/academicos-salones.js?v=5" type="module" defer></script>
+    <script src="js/modules/academicos-materias.js" type="module" defer></script>
+    <script src="js/modules/academicos-anos.js" type="module" defer></script>
+    <script src="js/modules/academicos-periodos.js" type="module" defer></script>
+    <script src="js/modules/academicos-asignaciones.js" type="module" defer></script>
+
+    <script src="js/calificaciones.js" type="module" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="js/reportes.js" type="module" defer></script>
+    <script src="js/reportes_ui.js" type="module" defer></script>
+    <script src="js/usuarios.js" type="module" defer></script>
+
+    <script src="js/backup.js" type="module" defer></script>
+
+</body>
+
+</html>

@@ -1,0 +1,400 @@
+/* css/index.css - Versión Corregida y Completa */
+
+/* --- 1. VARIABLES GLOBALES --- */
+:root {
+    --primary-color: #4a6fdc;
+    /* Azul Principal */
+    --primary-dark: #3b5ac8;
+    /* Azul Oscuro (Hover) */
+    --secondary-color: #6c757d;
+    /* Gris */
+    --success-color: #28a745;
+    /* Verde */
+    --danger-color: #dc3545;
+    /* Rojo */
+    --warning-color: #ffc107;
+    /* Amarillo */
+    --info-color: #17a2b8;
+    /* Cian */
+    --light-color: #f8f9fa;
+    /* Fondo Claro */
+    --dark-color: #343a40;
+    /* Texto Oscuro */
+    --border-color: #e2e8f0;
+    /* Bordes */
+    --sidebar-width: 250px;
+    /* Ancho del menú */
+    --header-height: 60px;
+    /* Alto del encabezado */
+    --font-family: 'Roboto', 'Segoe UI', sans-serif;
+}
+
+/* --- 2. RESET Y BASE --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: #f5f7fa;
+    color: var(--dark-color);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* --- 3. ESTRUCTURA PRINCIPAL (LAYOUT) --- */
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Contenido Principal (se ajusta al menú) */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+    transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+/* Estado cuando el menú está colapsado */
+.main-content.sidebar-collapsed {
+    margin-left: 70px;
+    width: calc(100% - 70px);
+}
+
+.content-area {
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* --- 4. ENCABEZADO (HEADER) --- */
+header {
+    height: var(--header-height);
+    background-color: white;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-left h2 {
+    font-size: 1.25rem;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+/* --- 5. PESTAÑAS (TABS) --- */
+.tabs-header {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 20px;
+    background: white;
+    padding: 10px 20px 0;
+    border-radius: 8px 8px 0 0;
+    overflow-x: auto;
+    /* Scroll horizontal en móviles */
+}
+
+.tab-btn {
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--secondary-color);
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.tab-btn:hover {
+    color: var(--primary-color);
+    background-color: rgba(74, 111, 220, 0.05);
+}
+
+.tab-btn.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+.tab-content,
+.subtab-content {
+    display: none;
+    /* Oculto por defecto */
+    animation: fadeIn 0.3s ease;
+}
+
+.tab-content.active,
+.subtab-content.active {
+    display: block;
+    /* Visible cuando está activo */
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- 6. TABLAS DE DATOS --- */
+.table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.data-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+}
+
+.data-table tr:hover {
+    background-color: #f1f3f5;
+}
+
+/* --- 7. BOTONES --- */
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn-action {
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 5px;
+    margin: 0 2px;
+    font-size: 1.1em;
+    transition: transform 0.1s;
+}
+
+.btn-action:hover {
+    transform: scale(1.1);
+}
+
+.btn-edit {
+    color: #ffc107;
+}
+
+.btn-delete {
+    color: #dc3545;
+}
+
+/* --- 8. MODALES --- */
+
+/* Fondo oscuro que cubre toda la pantalla */
+.modal-overlay {
+    display: none;
+    /* OCULTO POR DEFECTO */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    /* Semi-transparente */
+    z-index: 2000;
+    /* Encima de todo */
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+    /* Efecto borroso elegante */
+}
+
+/* Cuando JS agrega la clase .active, forzamos que se muestre */
+.modal-overlay.active {
+    display: flex !important;
+}
+
+/* La caja blanca del modal */
+.modal {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    /* Ancho máximo estándar */
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    position: relative;
+    animation: slideDown 0.3s ease;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+.modal-header h3 {
+    color: var(--primary-color);
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #999;
+}
+
+.modal-close:hover {
+    color: var(--danger-color);
+}
+
+.modal-footer {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* --- 9. FORMULARIOS (Clave para la visibilidad) --- */
+.form-row {
+    display: flex;
+    /* CLAVE: Usa Flexbox para las filas */
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    flex: 1;
+    /* Ocupa espacio igual */
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 5px;
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 10px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 1rem;
+    outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(74, 111, 220, 0.1);
+}
+
+/* --- 10. NOTIFICACIONES (TOAST) --- */
+.message {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 5px;
+    color: white;
+    z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    animation: slideInRight 0.3s ease;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+/* --- 11. RESPONSIVE (Móvil) --- */
+@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .form-row {
+        flex-direction: column;
+        /* Inputs uno debajo del otro */
+        gap: 10px;
+    }
+}

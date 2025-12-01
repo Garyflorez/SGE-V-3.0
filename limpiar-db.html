@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Limpiar Base de Datos - SGE</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            max-width: 500px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .success {
+            color: #28a745;
+            font-weight: bold;
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔧 Actualización de Base de Datos</h1>
+        <p>
+            Se han realizado correcciones importantes en la base de datos:<br>
+            ✅ Tabla <code>calificaciones</code> corregida<br>
+            ✅ Columna <code>fecha_creacion</code> agregada a usuarios
+        </p>
+        <p>
+            Haz clic en el botón para limpiar la base de datos antigua y aplicar las correcciones.
+        </p>
+        <button onclick="limpiarDB()">Limpiar y Actualizar Base de Datos</button>
+        <p class="success" id="success">
+            ✅ Base de datos limpiada exitosamente.<br>
+            Redirigiendo a la aplicación en <span id="countdown">3</span> segundos...
+        </p>
+    </div>
+
+    <script>
+        function limpiarDB() {
+            // Limpiar localStorage
+            localStorage.removeItem('school_db_v1');
+            localStorage.removeItem('sql-wasm-db');
+
+            // Mostrar mensaje de éxito
+            document.querySelector('button').style.display = 'none';
+            document.getElementById('success').style.display = 'block';
+
+            // Contador regresivo
+            let countdown = 3;
+            const countdownEl = document.getElementById('countdown');
+
+            const interval = setInterval(() => {
+                countdown--;
+                countdownEl.textContent = countdown;
+
+                if (countdown === 0) {
+                    clearInterval(interval);
+                    window.location.href = 'index.html';
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+
+</html>

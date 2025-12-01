@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Base de Datos Escolar</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .progress {
+            width: 100%;
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #28a745;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .log {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .download-info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e7f3ff;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Generador de Base de Datos Escolar</h1>
+
+        <div id="status" class="status info">
+            Listo para crear la base de datos escolar completa
+        </div>
+
+        <div style="text-align: center;">
+            <button id="createBtn" onclick="createDatabase()">Crear Base de Datos</button>
+            <button id="downloadBtn" onclick="downloadDatabase()" disabled>Descargar escuela.bin</button>
+            <button id="saveLocalBtn" onclick="saveToLocal()" disabled>Guardar en Navegador</button>
+        </div>
+
+        <div class="progress" id="progressContainer" style="display: none;">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="log" id="log">
+            Esperando para crear la base de datos...
+        </div>
+
+        <div class="download-info" id="downloadInfo" style="display: none;">
+            <h3>¡Base de datos creada exitosamente!</h3>
+            <p><strong>Archivo:</strong> escuela.bin</p>
+            <p><strong>Tamaño:</strong> <span id="fileSize">0 KB</span></p>
+            <p><strong>Tablas creadas:</strong> <span id="tableCount">0</span></p>
+            <p><strong>Registros insertados:</strong> <span id="recordCount">0</span></p>
+            <p><strong>Usuarios por defecto:</strong></p>
+            <ul>
+                <li>admin / admin123 (Directivo)</li>
+                <li>docente1 / doc123 (Docente)</li>
+                <li>padre1 / padre123 (Padre)</li>
+                <li>estudiante1 / est123 (Alumno)</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <script>
+        let databaseData = null;
+        let databaseInfo = {
+            tables: 0,
+            records: 0
+        };
+
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        function updateProgress(percent) {
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = `${percent}%`;
+        }
+
+        function showProgress() {
+            document.getElementById('progressContainer').style.display = 'block';
+        }
+
+        function hideProgress() {
+            document.getElementById('progressContainer').style.display = 'none';
+        }
+
+        function log(message) {
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.textContent += `[${timestamp}] ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        async function createDatabase() {
+            try {
+                updateStatus('Iniciando creación de la base de datos...', 'info');
+                showProgress();
+                updateProgress(5);
+                log('Iniciando proceso de creación de base de datos');
+
+                // Cargar SQL.js
+                log('Cargando módulo SQL.js...');
+                updateProgress(10);
+                const SQL = await initSqlJs({
+                    locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}`
+                });
+
+                // Crear base de datos
+                log('Creando base de datos en memoria...');
+                updateProgress(15);
+                const db = new SQL.Database();
+
+                // Crear tablas
+                log('Creando tablas...');
+                updateProgress(20);
+
+                // Tabla de usuarios
+                db.run(`
+                    CREATE TABLE usuarios (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        username TEXT UNIQUE NOT NULL,
+                        password TEXT NOT NULL,
+                        rol TEXT NOT NULL,
+                        activo INTEGER DEFAULT 1,
+                        fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP
+                    )
+                `);
+                log('Tabla "usuarios" creada');
+                updateProgress(25);
+
+                // Tabla de instituciones
+                db.run(`
+                    CREATE TABLE instituciones (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        nombre TEXT NOT NULL,
+                        nit TEXT UNIQUE,
+                        direccion TEXT,
+                        telefono TEXT,
+                        email TEXT,
+                        logo TEXT,
+                        activo INTEGER DEFAULT 1
+                    )
+                `);
+                log('Tabla "instituciones" creada');
+                updateProgress(30);
+
+                // Tabla de sedes
+                db.run(`
+                    CREATE TABLE sedes (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        id_institucion INTEGER NOT NULL,
+                        nombre TEXT NOT NULL,
+                        direccion TEXT,
+                        telefono TEXT,
+                        activo INTEGER DEFAULT 1,
+                        FOREIGN KEY (id_institucion) REFERENCES instituciones(id)
+                    )
+                `);
+                log('Tabla "sedes" creada');
+                updateProgress(35);
+
+                // Tabla de grados
+                db.run(`
+                    CREATE TABLE grados (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        nombre TEXT NOT NULL,
+                        nivel TEXT NOT NULL,
+                        activo INTEGER DEFAULT 1
+                        primer_nombre TEXT NOT NULL,
+                        segundo_nombre TEXT,
+                        primer_apellido TEXT NOT NULL,
+                        segundo_apellido TEXT,
+                        tipo_identificacion TEXT NOT NULL,
+                        numero_identificacion TEXT UNIQUE NOT NULL,
+                        tipo_sangre TEXT,
+                        fecha_nacimiento DATE NOT NULL,
+                        edad INTEGER,
+                        direccion_residencia TEXT,
+                        telefono TEXT,
+                        activo INTEGER DEFAULT 1
+                    )
+                `);
+                log('Tabla "estudiantes" creada');
+                updateProgress(50);
+
+                // Tabla de acudientes
+                db.run(`
+                    CREATE TABLE acudientes (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        id_estudiante INTEGER NOT NULL,
+                        nombre TEXT NOT NULL,
+                        parentesco TEXT NOT NULL,
+                        tipo_documento TEXT NOT NULL,
+                        numero_documento TEXT NOT NULL,
+                        fecha_nacimiento DATE,
+                        direccion_residencia TEXT,
+                        telefono TEXT,
+                        activo INTEGER DEFAULT 1,
+                        FOREIGN KEY (id_estudiante) REFERENCES estudiantes(id)
+                    )
+                `);
+                log('Tabla "acudientes" creada');
+                updateProgress(55);
+
+                // Tabla de matrículas
+                db.run(`
+                    CREATE TABLE matriculas (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        id_estudiante INTEGER NOT NULL,
+                        id_salon INTEGER NOT NULL,
+                        año_escolar TEXT NOT NULL,
+                        estado TEXT DEFAULT 'Activa',
+                        fecha_matricula DATE DEFAULT CURRENT_DATE,
+                        FOREIGN KEY (id_estudiante) REFERENCES estudiantes(id),
+                        FOREIGN KEY (id_salon) REFERENCES salones(id)
+                    )
+                `);
+                log('Tabla "matriculas" creada');
+                updateProgress(60);
+
+                // Tabla de docentes
+                db.run(`
+                    CREATE TABLE docentes (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        primer_nombre TEXT NOT NULL,
+                        segundo_nombre TEXT,
+                        primer_apellido TEXT NOT NULL,
+                        segundo_apellido TEXT,
+                        tipo_identificacion TEXT NOT NULL,
+                        numero_identificacion TEXT UNIQUE NOT NULL,
+                        especialidad TEXT,
+                        telefono TEXT,
+                        email TEXT,
+                        activo INTEGER DEFAULT 1
+                    )
+                `);
+                log('Tabla "docentes" creada');
+                updateProgress(65);
+
+                // Tabla de asignación de docentes
+                db.run(`
+                    CREATE TABLE asignacion_docente (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        id_docente INTEGER NOT NULL,
+                        id_salon INTEGER NOT NULL,
+                        id_materia INTEGER NOT NULL,
+                        año_escolar TEXT NOT NULL,
+                        FOREIGN KEY (id_docente) REFERENCES docentes(id),
+                        FOREIGN KEY (id_salon) REFERENCES salones(id),
+                        FOREIGN KEY (id_materia) REFERENCES materias(id)
+                    )
+                `);
+                log('Tabla "asignacion_docente" creada');
+                updateProgress(70);
+
+                // Tabla de materias
+                db.run(`
+                    CREATE TABLE materias (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        nombre TEXT NOT NULL,
+                        codigo TEXT UNIQUE,
+                        descripcion TEXT,
+                        activo INTEGER DEFAULT 1
+                    )
+                `);
+                log('Tabla "materias" creada');
+                updateProgress(75);
+
+                // Tabla de grados_materias
+                db.run(`
+                    CREATE TABLE grados_materias (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        id_grado INTEGER NOT NULL,
+                        id_materia INTEGER NOT NULL,
+                        intensidad_horaria INTEGER DEFAULT 1,
+                        FOREIGN KEY (id_grado) REFERENCES grados(id),
+                        FOREIGN KEY (id_materia) REFERENCES materias(id)
+                    )
+                `);
+                log('Tabla "grados_materias" creada');
+                updateProgress(80);
+
+                // Tabla de años escolares
+                db.run(`
+                    CREATE TABLE años_escolares (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        nombre TEXT NOT NULL,
+                        fecha_inicio DATE NOT NULL,
+                        fecha_fin DATE NOT NULL,
+                        activo INTEGER DEFAULT 1
+                    )
+                `);
+                log('Tabla "años_escolares" creada');
+                updateProgress(85);
+
+                // Tabla de períodos académicos
+                db.run(`
+                    CREATE TABLE periodos_academicos (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        id_año_escolar INTEGER NOT NULL,
+                        nombre TEXT NOT NULL,
+                        fecha_inicio DATE NOT NULL,
+                        fecha_fin DATE NOT NULL,
+                        activo INTEGER DEFAULT 1,
+                        FOREIGN KEY (id_año_escolar) REFERENCES años_escolares(id)
+                    )
+                `);
+                log('Tabla "periodos_academicos" creada');
+                updateProgress(90);
+
+                // Tabla de calificaciones
+                db.run(`
+                    CREATE TABLE calificaciones (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        id_estudiante INTEGER NOT NULL,
+                        id_materia INTEGER NOT NULL,
+                        id_periodo INTEGER NOT NULL,
+                        nota REAL NOT NULL,
+                        descripcion TEXT,
+                        fecha_registro DATE DEFAULT CURRENT_DATE,
+                        FOREIGN KEY (id_estudiante) REFERENCES estudiantes(id),
+                        FOREIGN KEY (id_materia) REFERENCES materias(id),
+                        FOREIGN KEY (id_periodo) REFERENCES periodos_academicos(id)
+                    )
+                `);
+                log('Tabla "calificaciones" creada');
+                databaseInfo.tables = 13;
+                updateProgress(95);
+
+                // Insertar datos iniciales
+                log('Insertando datos iniciales...');
+
+                // Insertar usuarios
+                db.run(`
+                    INSERT INTO usuarios (username, password, rol) VALUES 
+                    ('admin', 'admin123', 'directivo'),
+                    ('docente1', 'doc123', 'docente'),
+                    ('padre1', 'padre123', 'padre'),
+                    ('estudiante1', 'est123', 'alumno')
+                `);
+                log('Usuarios insertados: 4');
+                databaseInfo.records += 4;
+
+                // Insertar institución
+                db.run(`
+                    INSERT INTO instituciones (nombre, nit, direccion, telefono, email) VALUES 
+                    ('Institución Educativa Ejemplo', '900123456-7', 'Calle Principal #123', '1234567', 'info@colegioejemplo.edu')
+                `);
+                log('Institución insertada: 1');
+                databaseInfo.records += 1;
+
+                // Insertar grados
+                db.run(`
+                    INSERT INTO grados (nombre, nivel) VALUES 
+                    ('Transición', 'Preescolar'),
+                    ('Primero', 'Primaria'),
+                    ('Segundo', 'Primaria'),
+                    ('Tercero', 'Primaria'),
+                    ('Cuarto', 'Primaria'),
+                    ('Quinto', 'Primaria'),
+                    ('Sexto', 'Secundaria'),
+                    ('Séptimo', 'Secundaria'),
+                    ('Octavo', 'Secundaria'),
+                    ('Noveno', 'Secundaria'),
+                    ('Décimo', 'Secundaria'),
+                    ('Undécimo', 'Secundaria')
+                `);
+                log('Grados insertados: 12');
+                databaseInfo.records += 12;
+
+                // Insertar materias
+                db.run(`
+                    INSERT INTO materias (nombre, codigo, descripcion) VALUES 
+                    ('Matemáticas', 'MAT', 'Área de matemáticas'),
+                    ('Español', 'ESP', 'Área de español'),
+                    ('Ciencias Naturales', 'CN', 'Área de ciencias naturales'),
+                    ('Ciencias Sociales', 'CS', 'Área de ciencias sociales'),
+                    ('Inglés', 'ING', 'Área de inglés'),
+                    ('Educación Física', 'EF', 'Área de educación física'),
+                    ('Artística', 'ART', 'Área de educación artística'),
+                    ('Ética y Valores', 'EV', 'Área de ética y valores'),
+                    ('Tecnología e Informática', 'TI', 'Área de tecnología e informática')
+                `);
+                log('Materias insertadas: 9');
+                databaseInfo.records += 9;
+
+                // Insertar año escolar
+                db.run(`
+                    INSERT INTO años_escolares (nombre, fecha_inicio, fecha_fin) VALUES 
+                    ('2023-2024', '2023-01-23', '2023-11-30')
+                `);
+                log('Año escolar insertado: 1');
+                databaseInfo.records += 1;
+
+                // Insertar períodos académicos
+                db.run(`
+                    INSERT INTO periodos_academicos (id_año_escolar, nombre, fecha_inicio, fecha_fin) VALUES 
+                    (1, 'Primer Período', '2023-01-23', '2023-04-30'),
+                    (1, 'Segundo Período', '2023-05-01', '2023-08-31'),
+                    (1, 'Tercer Período', '2023-09-01', '2023-11-30')
+                `);
+                log('Períodos académicos insertados: 3');
+                databaseInfo.records += 3;
+
+                // Insertar sede
+                db.run(`
+                    INSERT INTO sedes (id_institucion, nombre, direccion, telefono) VALUES 
+                    ('María', 'Fernanda', 'Rodríguez', 'López', 'C.C', '87654321', 'Español', '3007654321', 'maria.rodriguez@colegioejemplo.edu'),
+                    ('Carlos', 'Alberto', 'Martínez', 'Sánchez', 'C.C', '11223344', 'Ciencias Naturales', '3009988776', 'carlos.martinez@colegioejemplo.edu')
+                `);
+                log('Docentes insertados: 3');
+                databaseInfo.records += 3;
+
+                // Insertar asignaciones de docentes
+                db.run(`
+                    INSERT INTO asignacion_docente (id_docente, id_salon, id_materia, año_escolar) VALUES 
+                    (1, 2, 1, '2023-2024'),
+                    (1, 3, 1, '2023-2024'),
+                    (1, 4, 1, '2023-2024'),
+                    (2, 2, 2, '2023-2024'),
+                    (2, 3, 2, '2023-2024'),
+                    (2, 4, 2, '2023-2024'),
+                    (3, 2, 3, '2023-2024'),
+                    (3, 3, 3, '2023-2024'),
+                    (3, 4, 3, '2023-2024')
+                `);
+                log('Asignaciones de docentes insertadas: 9');
+                databaseInfo.records += 9;
+
+                // Insertar estudiantes
+                db.run(`
+                    INSERT INTO estudiantes (primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, tipo_identificacion, numero_identificacion, tipo_sangre, fecha_nacimiento, edad, direccion_residencia, telefono) VALUES 
+                    ('Ana', 'María', 'García', 'López', 'R.C', '1001123456', 'O+', '2015-03-15', 8, 'Calle Secundaria #456', '3001112222'),
+                    ('Luis', 'Andrés', 'Hernández', 'Martínez', 'R.C', '1002123457', 'A+', '2014-07-22', 9, 'Avenida Tercera #789', '3003334444'),
+                    ('Sofía', 'Valentina', 'Díaz', 'Ramírez', 'R.C', '1003123458', 'B+', '2016-11-10', 7, 'Carrera Quinta #101', '3005556666')
+                `);
+                log('Estudiantes insertados: 3');
+                databaseInfo.records += 3;
+
+                // Insertar acudientes
+                db.run(`
+                    INSERT INTO acudientes (id_estudiante, nombre, parentesco, tipo_documento, numero_documento, direccion_residencia, telefono) VALUES 
+                    (1, 'Carlos García', 'Padre', 'C.C', '80112233', 'Calle Secundaria #456', '3001112222'),
+                    (2, 'Martha Hernández', 'Madre', 'C.C', '80112234', 'Avenida Tercera #789', '3003334444'),
+                    (3, 'Roberto Díaz', 'Padre', 'C.C', '80112235', 'Carrera Quinta #101', '3005556666')
+                `);
+                log('Acudientes insertados: 3');
+                databaseInfo.records += 3;
+
+                // Insertar matrículas
+                db.run(`
+                    INSERT INTO matriculas (id_estudiante, id_salon, año_escolar, estado) VALUES 
+                    (1, 2, '2023-2024', 'Activa'),
+                    (2, 3, '2023-2024', 'Activa'),
+                    (3, 1, '2023-2024', 'Activa')
+                `);
+                log('Matrículas insertadas: 3');
+                databaseInfo.records += 3;
+
+                // Insertar calificaciones
+                db.run(`
+                    INSERT INTO calificaciones (id_estudiante, id_materia, id_periodo, nota, descripcion) VALUES 
+                    (1, 1, 1, 4.5, 'Buen desempeño'),
+                    (1, 2, 1, 4.0, 'Buen desempeño'),
+                    (1, 3, 1, 3.8, 'Regular'),
+                    (2, 1, 1, 3.5, 'Regular'),
+                    (2, 2, 1, 4.2, 'Buen desempeño'),
+                    (2, 3, 1, 3.9, 'Buen desempeño'),
+                    (3, 1, 1, 4.8, 'Excelente'),
+                    (3, 2, 1, 4.5, 'Buen desempeño'),
+                    (3, 3, 1, 4.0, 'Buen desempeño')
+                `);
+                log('Calificaciones insertadas: 9');
+                databaseInfo.records += 9;
+
+                // Exportar base de datos
+                log('Exportando base de datos...');
+                updateProgress(98);
+                databaseData = db.export();
+
+                updateProgress(100);
+                hideProgress();
+                updateStatus('¡Base de datos creada exitosamente!', 'success');
+
+                // Habilitar botones
+                document.getElementById('downloadBtn').disabled = false;
+                document.getElementById('saveLocalBtn').disabled = false;
+
+                // Mostrar información
+                document.getElementById('downloadInfo').style.display = 'block';
+                document.getElementById('fileSize').textContent = formatFileSize(databaseData.length);
+                document.getElementById('tableCount').textContent = databaseInfo.tables;
+                document.getElementById('recordCount').textContent = databaseInfo.records;
+
+                log(`Base de datos creada exitosamente. Tamaño: ${formatFileSize(databaseData.length)}`);
+                log('¡Listo para descargar o guardar en el navegador!');
+
+            } catch (error) {
+                console.error('Error:', error);
+                updateStatus(`Error: ${error.message}`, 'error');
+                log(`ERROR: ${error.message}`);
+                hideProgress();
+            }
+        }
+
+        function downloadDatabase() {
+            if (!databaseData) {
+                updateStatus('No hay datos para descargar', 'error');
+                return;
+            }
+
+            try {
+                // Crear blob
+                const blob = new Blob([databaseData], { type: 'application/x-sqlite3' });
+
+                // Crear URL
+                const url = URL.createObjectURL(blob);
+
+                // Crear enlace
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'escuela.bin';
+
+                // Simular clic
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+
+                // Liberar URL
+                URL.revokeObjectURL(url);
+
+                updateStatus('Archivo escuela.bin descargado', 'success');
+                log('Archivo escuela.bin descargado exitosamente');
+            } catch (error) {
+                updateStatus(`Error al descargar: ${error.message}`, 'error');
+                log(`ERROR al descargar: ${error.message}`);
+            }
+        }
+
+        function saveToLocal() {
+            if (!databaseData) {
+                updateStatus('No hay datos para guardar', 'error');
+                return;
+            }
+
+            try {
+                // Guardar en localStorage
+                localStorage.setItem('school_db', JSON.stringify(Array.from(databaseData)));
+
+                updateStatus('Base de datos guardada en el navegador', 'success');
+                log('Base de datos guardada en localStorage exitosamente');
+            } catch (error) {
+                updateStatus(`Error al guardar: ${error.message}`, 'error');
+                log(`ERROR al guardar: ${error.message}`);
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+
+</html>

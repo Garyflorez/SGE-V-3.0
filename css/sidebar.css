@@ -1,0 +1,233 @@
+/* css/sidebar.css */
+
+:root {
+    --sidebar-width: 250px;
+    --sidebar-width-collapsed: 70px;
+    --sidebar-bg: #2c3e50;
+    --sidebar-text: #ecf0f1;
+    --sidebar-link-hover: #34495e;
+    --sidebar-link-active: var(--primary-color);
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    transition: width 0.3s ease-in-out;
+    z-index: 1001;
+}
+
+/* --- Cabecera del Menú --- */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    border-bottom: 1px solid #34495e;
+    height: 66px; /* Misma altura que el header principal */
+}
+
+.sidebar-title {
+    font-size: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 1;
+    transition: opacity 0.3s;
+}
+
+.sidebar-toggle {
+    background: none;
+    border: none;
+    color: var(--sidebar-text);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 5px;
+}
+
+/* --- Cuerpo del Menú --- */
+.sidebar-menu {
+    flex: 1;
+    overflow-y: auto;
+    padding-top: 15px;
+}
+
+.menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu-item {
+    padding: 0 10px;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 10px;
+    border-radius: 5px;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.menu-link i {
+    font-size: 16px;
+    width: 30px; /* Ancho fijo para el icono */
+    text-align: center;
+    margin-right: 15px;
+    transition: margin-right 0.3s;
+}
+
+.menu-text {
+    opacity: 1;
+    transition: opacity 0.3s;
+}
+
+.menu-item:hover .menu-link {
+    background-color: var(--sidebar-link-hover);
+}
+
+.menu-item.active .menu-link {
+    background-color: var(--sidebar-link-active);
+    color: white;
+    font-weight: 500;
+}
+
+/* --- Pie de Menú (Usuario) --- */
+.sidebar-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #34495e;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    transition: padding 0.3s;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+}
+
+.user-avatar {
+    font-size: 28px;
+    margin-right: 15px;
+}
+
+.user-details {
+    opacity: 1;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+}
+
+.user-name {
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.user-role {
+    font-size: 12px;
+    color: #bdc3c7;
+}
+
+.logout-btn {
+    background: none;
+    border: 1px solid #c0392b;
+    color: #c0392b;
+    padding: 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.logout-btn:hover {
+    background-color: #c0392b;
+    color: white;
+}
+
+.logout-btn i {
+    font-size: 14px;
+}
+
+.logout-btn span {
+    opacity: 1;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+}
+
+
+/* === ESTADO COLAPSADO === */
+.sidebar.sidebar-collapsed {
+    width: var(--sidebar-width-collapsed);
+}
+
+.sidebar.sidebar-collapsed .sidebar-title,
+.sidebar.sidebar-collapsed .menu-text,
+.sidebar.sidebar-collapsed .user-details,
+.sidebar.sidebar-collapsed .logout-btn span {
+    opacity: 0;
+    display: none;
+}
+
+.sidebar.sidebar-collapsed .menu-link i {
+    margin-right: 0;
+    font-size: 18px;
+}
+
+.sidebar.sidebar-collapsed .menu-link,
+.sidebar.sidebar-collapsed .user-info,
+.sidebar.sidebar-collapsed .logout-btn {
+    justify-content: center;
+}
+
+.sidebar.sidebar-collapsed .sidebar-footer {
+    align-items: center;
+    padding: 15px 0;
+}
+
+
+/* === ESTILOS PARA MÓVIL === */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: -300px; /* Oculto por defecto */
+        width: var(--sidebar-width); /* Ancho completo en móvil */
+        transition: left 0.3s ease-in-out;
+    }
+
+    /* Clase que pondrá el JS para mostrar el menú */
+    .sidebar.sidebar-mobile-active {
+        left: 0;
+    }
+
+    /* Ocultar el botón de colapso de escritorio */
+    .sidebar-toggle {
+        display: none;
+    }
+
+    /* Mostrar el botón de colapso móvil (que ya está en tu index.css) */
+    .mobile-sidebar-toggle {
+        display: block; /* */
+    }
+
+    /* Restaurar textos por si estaba colapsado en escritorio */
+    .sidebar.sidebar-collapsed .sidebar-title,
+    .sidebar.sidebar-collapsed .menu-text,
+    .sidebar.sidebar-collapsed .user-details,
+    .sidebar.sidebar-collapsed .logout-btn span {
+        opacity: 1;
+        display: block;
+    }
+}

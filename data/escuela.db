@@ -1,0 +1,442 @@
+-- escuela.db
+-- Base de datos SQLite para el Sistema de Gestión Escolar
+
+-- Crear tablas si no existen
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    rol TEXT NOT NULL,
+    activo INTEGER DEFAULT 1,
+    fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS instituciones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    nit TEXT UNIQUE,
+    direccion TEXT,
+    telefono TEXT,
+    email TEXT,
+    logo TEXT,
+    activo INTEGER DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS sedes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_institucion INTEGER NOT NULL,
+    nombre TEXT NOT NULL,
+    direccion TEXT,
+    telefono TEXT,
+    activo INTEGER DEFAULT 1,
+    FOREIGN KEY (id_institucion) REFERENCES instituciones(id)
+);
+
+CREATE TABLE IF NOT EXISTS grados (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    nivel TEXT NOT NULL,
+    activo INTEGER DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS salones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_sede INTEGER NOT NULL,
+    id_grado INTEGER NOT NULL,
+    nombre TEXT NOT NULL,
+    capacidad INTEGER DEFAULT 30,
+    activo INTEGER DEFAULT 1,
+    FOREIGN KEY (id_sede) REFERENCES sedes(id),
+    FOREIGN KEY (id_grado) REFERENCES grados(id)
+);
+
+CREATE TABLE IF NOT EXISTS estudiantes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    primer_nombre TEXT NOT NULL,
+    segundo_nombre TEXT,
+    primer_apellido TEXT NOT NULL,
+    segundo_apellido TEXT,
+    tipo_identificacion TEXT NOT NULL,
+    numero_identificacion TEXT UNIQUE NOT NULL,
+    tipo_sangre TEXT,
+    fecha_nacimiento DATE NOT NULL,
+    edad INTEGER,
+    direccion_residencia TEXT,
+    telefono TEXT,
+    activo INTEGER DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS acudientes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_estudiante INTEGER NOT NULL,
+    nombre TEXT NOT NULL,
+    parentesco TEXT NOT NULL,
+    tipo_documento TEXT NOT NULL,
+    numero_documento TEXT NOT NULL,
+    fecha_nacimiento DATE,
+    direccion_residencia TEXT,
+    telefono TEXT,
+    activo INTEGER DEFAULT 1,
+    FOREIGN KEY (id_estudiante) REFERENCES estudiantes(id)
+);
+
+CREATE TABLE IF NOT EXISTS matriculas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_estudiante INTEGER NOT NULL,
+    id_salon INTEGER NOT NULL,
+    año_escolar TEXT NOT NULL,
+    estado TEXT DEFAULT 'Activa',
+    fecha_matricula DATE DEFAULT CURRENT_DATE,
+    FOREIGN KEY (id_estudiante) REFERENCES estudiantes(id),
+    FOREIGN KEY (id_salon) REFERENCES salones(id)
+);
+
+CREATE TABLE IF NOT EXISTS docentes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    primer_nombre TEXT NOT NULL,
+    segundo_nombre TEXT,
+    primer_apellido TEXT NOT NULL,
+    segundo_apellido TEXT,
+    tipo_identificacion TEXT NOT NULL,
+    numero_identificacion TEXT UNIQUE NOT NULL,
+    especialidad TEXT,
+    telefono TEXT,
+    email TEXT,
+    activo INTEGER DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS asignacion_docente (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_docente INTEGER NOT NULL,
+    id_salon INTEGER NOT NULL,
+    id_materia INTEGER NOT NULL,
+    año_escolar TEXT NOT NULL,
+    FOREIGN KEY (id_docente) REFERENCES docentes(id),
+    FOREIGN KEY (id_salon) REFERENCES salones(id),
+    FOREIGN KEY (id_materia) REFERENCES materias(id)
+);
+
+CREATE TABLE IF NOT EXISTS materias (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    codigo TEXT UNIQUE,
+    descripcion TEXT,
+    activo INTEGER DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS grados_materias (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_grado INTEGER NOT NULL,
+    id_materia INTEGER NOT NULL,
+    intensidad_horaria INTEGER DEFAULT 1,
+    FOREIGN KEY (id_grado) REFERENCES grados(id),
+    FOREIGN KEY (id_materia) REFERENCES materias(id)
+);
+
+CREATE TABLE IF NOT EXISTS años_escolares (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    activo INTEGER DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS periodos_academicos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_año_escolar INTEGER NOT NULL,
+    nombre TEXT NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    activo INTEGER DEFAULT 1,
+    FOREIGN KEY (id_año_escolar) REFERENCES años_escolares(id)
+);
+
+CREATE TABLE IF NOT EXISTS calificaciones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_estudiante INTEGER NOT NULL,
+    id_materia INTEGER NOT NULL,
+    id_periodo INTEGER NOT NULL,
+    nota REAL NOT NULL,
+    descripcion TEXT,
+    fecha_registro DATE DEFAULT CURRENT_DATE,
+    FOREIGN KEY (id_estudiante) REFERENCES estudiantes(id),
+    FOREIGN KEY (id_materia) REFERENCES materias(id),
+    FOREIGN KEY (id_periodo) REFERENCES periodos_academicos(id)
+);
+
+-- Insertar datos iniciales
+-- Usuarios
+INSERT INTO usuarios (username, password, rol) VALUES 
+('admin', 'admin123', 'directivo'),
+('docente1', 'doc123', 'docente'),
+('padre1', 'padre123', 'padre'),
+('estudiante1', 'est123', 'alumno');
+
+-- Institución
+INSERT INTO instituciones (nombre, nit, direccion, telefono, email) VALUES 
+('Institución Educativa Ejemplo', '900123456-7', 'Calle Principal #123', '1234567', 'info@colegioejemplo.edu');
+
+-- Grados
+INSERT INTO grados (nombre, nivel) VALUES 
+('Transición', 'Preescolar'),
+('Primero', 'Primaria'),
+('Segundo', 'Primaria'),
+('Tercero', 'Primaria'),
+('Cuarto', 'Primaria'),
+('Quinto', 'Primaria'),
+('Sexto', 'Secundaria'),
+('Séptimo', 'Secundaria'),
+('Octavo', 'Secundaria'),
+('Noveno', 'Secundaria'),
+('Décimo', 'Secundaria'),
+('Undécimo', 'Secundaria');
+
+-- Materias
+INSERT INTO materias (nombre, codigo, descripcion) VALUES 
+('Matemáticas', 'MAT', 'Área de matemáticas'),
+('Español', 'ESP', 'Área de español'),
+('Ciencias Naturales', 'CN', 'Área de ciencias naturales'),
+('Ciencias Sociales', 'CS', 'Área de ciencias sociales'),
+('Inglés', 'ING', 'Área de inglés'),
+('Educación Física', 'EF', 'Área de educación física'),
+('Artística', 'ART', 'Área de educación artística'),
+('Ética y Valores', 'EV', 'Área de ética y valores'),
+('Tecnología e Informática', 'TI', 'Área de tecnología e informática');
+
+-- Año escolar
+INSERT INTO años_escolares (nombre, fecha_inicio, fecha_fin) VALUES 
+('2023-2024', '2023-01-23', '2023-11-30');
+
+-- Períodos académicos
+INSERT INTO periodos_academicos (id_año_escolar, nombre, fecha_inicio, fecha_fin) VALUES 
+(1, 'Primer Período', '2023-01-23', '2023-04-30'),
+(1, 'Segundo Período', '2023-05-01', '2023-08-31'),
+(1, 'Tercer Período', '2023-09-01', '2023-11-30');
+
+-- Sede
+INSERT INTO sedes (id_institucion, nombre, direccion, telefono) VALUES 
+(1, 'Sede Principal', 'Calle Principal #123', '1234567');
+
+-- Salones
+INSERT INTO salones (id_sede, id_grado, nombre, capacidad) VALUES 
+(1, 1, 'Transición A', 25),
+(1, 2, 'Primero A', 30),
+(1, 3, 'Segundo A', 30),
+(1, 4, 'Tercero A', 30),
+(1, 5, 'Cuarto A', 30),
+(1, 6, 'Quinto A', 30),
+(1, 7, 'Sexto A', 30),
+(1, 8, 'Séptimo A', 30),
+(1, 9, 'Octavo A', 30),
+(1, 10, 'Noveno A', 30),
+(1, 11, 'Décimo A', 30),
+(1, 12, 'Undécimo A', 30);
+
+-- Docentes
+INSERT INTO docentes (primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, tipo_identificacion, numero_identificacion, especialidad, telefono, email) VALUES 
+('Juan', 'Carlos', 'Pérez', 'Gómez', 'C.C', '12345678', 'Matemáticas', '3001234567', 'juan.perez@colegioejemplo.edu'),
+('María', 'Fernanda', 'Rodríguez', 'López', 'C.C', '87654321', 'Español', '3007654321', 'maria.rodriguez@colegioejemplo.edu'),
+('Carlos', 'Alberto', 'Martínez', 'Sánchez', 'C.C', '11223344', 'Ciencias Naturales', '3009988776', 'carlos.martinez@colegioejemplo.edu'),
+('Ana', 'María', 'Gómez', 'Torres', 'C.C', '55667788', 'Inglés', '3001122334', 'ana.gomez@colegioejemplo.edu'),
+('Luis', 'Fernando', 'Díaz', 'Ramírez', 'C.C', '99887766', 'Educación Física', '3005544332', 'luis.diaz@colegioejemplo.edu');
+
+-- Asignaciones de docentes
+INSERT INTO asignacion_docente (id_docente, id_salon, id_materia, año_escolar) VALUES 
+(1, 2, 1, '2023-2024'),
+(1, 3, 1, '2023-2024'),
+(1, 4, 1, '2023-2024'),
+(2, 2, 2, '2023-2024'),
+(2, 3, 2, '2023-2024'),
+(2, 4, 2, '2023-2024'),
+(3, 2, 3, '2023-2024'),
+(3, 3, 3, '2023-2024'),
+(3, 4, 3, '2023-2024'),
+(4, 2, 5, '2023-2024'),
+(4, 3, 5, '2023-2024'),
+(4, 4, 5, '2023-2024'),
+(5, 2, 6, '2023-2024'),
+(5, 3, 6, '2023-2024'),
+(5, 4, 6, '2023-2024');
+
+-- Estudiantes
+INSERT INTO estudiantes (primer_nombre, segundo_nombre, primer_apellido, segundo_apellido, tipo_identificacion, numero_identificacion, tipo_sangre, fecha_nacimiento, edad, direccion_residencia, telefono) VALUES 
+('Ana', 'María', 'García', 'López', 'R.C', '1001123456', 'O+', '2015-03-15', 8, 'Calle Secundaria #456', '3001112222'),
+('Luis', 'Andrés', 'Hernández', 'Martínez', 'R.C', '1002123457', 'A+', '2014-07-22', 9, 'Avenida Tercera #789', '3003334444'),
+('Sofía', 'Valentina', 'Díaz', 'Ramírez', 'R.C', '1003123458', 'B+', '2016-11-10', 7, 'Carrera Quinta #101', '3005556666'),
+('Carlos', 'Daniel', 'Rodríguez', 'Sánchez', 'R.C', '1004123459', 'AB+', '2015-05-20', 8, 'Calle Sexta #202', '3007778888'),
+('María', 'José', 'Martínez', 'Gómez', 'R.C', '1005123460', 'A-', '2014-09-18', 9, 'Avenida Cuarta #303', '3009990000'),
+('Pedro', 'Luis', 'López', 'Díaz', 'R.C', '1006123461', 'B-', '2016-02-28', 7, 'Calle Séptima #404', '3001113333'),
+('Laura', 'Valentina', 'García', 'Martínez', 'R.C', '1007123462', 'O-', '2015-08-12', 8, 'Avenida Octava #505', '3004445555'),
+('Juan', 'Carlos', 'Hernández', 'López', 'R.C', '1008123463', 'AB-', '2014-12-05', 9, 'Calle Novena #606', '3006667777'),
+('Andrés', 'Felipe', 'Díaz', 'Sánchez', 'R.C', '1009123464', 'A+', '2016-04-17', 7, 'Avenida Décima #707', '3008889999'),
+('Sara', 'María', 'Rodríguez', 'Gómez', 'R.C', '1010123465', 'B+', '2015-06-25', 8, 'Calle Once #808', '3002224444');
+
+-- Acudientes
+INSERT INTO acudientes (id_estudiante, nombre, parentesco, tipo_documento, numero_documento, direccion_residencia, telefono) VALUES 
+(1, 'Carlos García', 'Padre', 'C.C', '80112233', 'Calle Secundaria #456', '3001112222'),
+(2, 'Martha Hernández', 'Madre', 'C.C', '80112234', 'Avenida Tercera #789', '3003334444'),
+(3, 'Roberto Díaz', 'Padre', 'C.C', '80112235', 'Carrera Quinta #101', '3005556666'),
+(4, 'José Rodríguez', 'Padre', 'C.C', '80112236', 'Calle Sexta #202', '3007778888'),
+(5, 'Carmen Martínez', 'Madre', 'C.C', '80112237', 'Avenida Cuarta #303', '3009990000'),
+(6, 'Luis López', 'Padre', 'C.C', '80112238', 'Calle Séptima #404', '3001113333'),
+(7, 'Jorge García', 'Padre', 'C.C', '80112239', 'Avenida Octava #505', '3004445555'),
+(8, 'Ana Hernández', 'Madre', 'C.C', '80112240', 'Calle Novena #606', '3006667777'),
+(9, 'Miguel Díaz', 'Padre', 'C.C', '80112241', 'Avenida Décima #707', '3008889999'),
+(10, 'Patricia Rodríguez', 'Madre', 'C.C', '80112242', 'Calle Once #808', '3002224444');
+
+-- Matrículas
+INSERT INTO matriculas (id_estudiante, id_salon, año_escolar, estado) VALUES 
+(1, 2, '2023-2024', 'Activa'),
+(2, 3, '2023-2024', 'Activa'),
+(3, 1, '2023-2024', 'Activa'),
+(4, 2, '2023-2024', 'Activa'),
+(5, 3, '2023-2024', 'Activa'),
+(6, 1, '2023-2024', 'Activa'),
+(7, 2, '2023-2024', 'Activa'),
+(8, 3, '2023-2024', 'Activa'),
+(9, 1, '2023-2024', 'Activa'),
+(10, 2, '2023-2024', 'Activa');
+
+-- Calificaciones
+INSERT INTO calificaciones (id_estudiante, id_materia, id_periodo, nota, descripcion) VALUES 
+(1, 1, 1, 4.5, 'Buen desempeño'),
+(1, 2, 1, 4.0, 'Buen desempeño'),
+(1, 3, 1, 3.8, 'Regular'),
+(2, 1, 1, 3.5, 'Regular'),
+(2, 2, 1, 4.2, 'Buen desempeño'),
+(2, 3, 1, 3.9, 'Buen desempeño'),
+(3, 1, 1, 4.8, 'Excelente'),
+(3, 2, 1, 4.5, 'Buen desempeño'),
+(3, 3, 1, 4.0, 'Buen desempeño'),
+(4, 1, 1, 3.7, 'Regular'),
+(4, 2, 1, 4.1, 'Buen desempeño'),
+(4, 3, 1, 3.6, 'Regular'),
+(5, 1, 1, 4.3, 'Buen desempeño'),
+(5, 2, 1, 4.6, 'Muy bueno'),
+(5, 3, 1, 4.2, 'Buen desempeño'),
+(6, 1, 1, 3.9, 'Buen desempeño'),
+(6, 2, 1, 3.8, 'Regular'),
+(6, 3, 1, 4.1, 'Buen desempeño'),
+(7, 1, 1, 4.4, 'Buen desempeño'),
+(7, 2, 1, 4.7, 'Muy bueno'),
+(7, 3, 1, 4.3, 'Buen desempeño'),
+(8, 1, 1, 3.6, 'Regular'),
+(8, 2, 1, 3.9, 'Buen desempeño'),
+(8, 3, 1, 4.0, 'Buen desempeño'),
+(9, 1, 1, 4.5, 'Buen desempeño'),
+(9, 2, 1, 4.2, 'Buen desempeño'),
+(9, 3, 1, 4.6, 'Muy bueno'),
+(10, 1, 1, 4.1, 'Buen desempeño'),
+(10, 2, 1, 3.7, 'Regular'),
+(10, 3, 1, 4.3, 'Buen desempeño');
+
+-- Asignar materias a grados
+INSERT INTO grados_materias (id_grado, id_materia, intensidad_horaria) VALUES 
+(1, 1, 5),
+(1, 2, 5),
+(1, 3, 3),
+(1, 4, 3),
+(1, 5, 3),
+(1, 6, 2),
+(1, 7, 2),
+(1, 8, 1),
+(1, 9, 2),
+(2, 1, 5),
+(2, 2, 5),
+(2, 3, 3),
+(2, 4, 3),
+(2, 5, 3),
+(2, 6, 2),
+(2, 7, 2),
+(2, 8, 1),
+(2, 9, 2),
+(3, 1, 5),
+(3, 2, 5),
+(3, 3, 3),
+(3, 4, 3),
+(3, 5, 3),
+(3, 6, 2),
+(3, 7, 2),
+(3, 8, 1),
+(3, 9, 2),
+(4, 1, 5),
+(4, 2, 5),
+(4, 3, 3),
+(4, 4, 3),
+(4, 5, 3),
+(4, 6, 2),
+(4, 7, 2),
+(4, 8, 1),
+(4, 9, 2),
+(5, 1, 5),
+(5, 2, 5),
+(5, 3, 3),
+(5, 4, 3),
+(5, 5, 3),
+(5, 6, 2),
+(5, 7, 2),
+(5, 8, 1),
+(5, 9, 2),
+(6, 1, 5),
+(6, 2, 5),
+(6, 3, 3),
+(6, 4, 3),
+(6, 5, 3),
+(6, 6, 2),
+(6, 7, 2),
+(6, 8, 1),
+(6, 9, 2),
+(7, 1, 5),
+(7, 2, 5),
+(7, 3, 4),
+(7, 4, 4),
+(7, 5, 3),
+(7, 6, 2),
+(7, 7, 2),
+(7, 8, 1),
+(7, 9, 2),
+(8, 1, 5),
+(8, 2, 5),
+(8, 3, 4),
+(8, 4, 4),
+(8, 5, 3),
+(8, 6, 2),
+(8, 7, 2),
+(8, 8, 1),
+(8, 9, 2),
+(9, 1, 5),
+(9, 2, 5),
+(9, 3, 4),
+(9, 4, 4),
+(9, 5, 3),
+(9, 6, 2),
+(9, 7, 2),
+(9, 8, 1),
+(9, 9, 2),
+(10, 1, 5),
+(10, 2, 5),
+(10, 3, 4),
+(10, 4, 4),
+(10, 5, 3),
+(10, 6, 2),
+(10, 7, 2),
+(10, 8, 1),
+(10, 9, 2),
+(11, 1, 5),
+(11, 2, 5),
+(11, 3, 4),
+(11, 4, 4),
+(11, 5, 3),
+(11, 6, 2),
+(11, 7, 2),
+(11, 8, 1),
+(11, 9, 2),
+(12, 1, 5),
+(12, 2, 5),
+(12, 3, 4),
+(12, 4, 4),
+(12, 5, 3),
+(12, 6, 2),
+(12, 7, 2),
+(12, 8, 1),
+(12, 9, 2);
