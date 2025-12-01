@@ -1,0 +1,43 @@
+<div class="modal-overlay" id="periodModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="periodModalTitle">Nuevo Período</h3>
+            <button class="modal-close" id="periodModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="periodForm">
+                <input type="hidden" id="periodId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="periodName">Nombre* (ej: Primer Período)</label>
+                        <input type="text" id="periodName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="periodNumber">Número*</label>
+                        <input type="number" id="periodNumber" min="1" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="periodSchoolYear">Año Escolar*</label>
+                        <select id="periodSchoolYear" required></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="periodStartDate">Fecha Inicio*</label>
+                        <input type="date" id="periodStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="periodEndDate">Fecha Fin*</label>
+                        <input type="date" id="periodEndDate" required>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="periodModalCancel">Cancelar</button>
+            <button class="btn-primary" id="savePeriodBtn">Guardar Período</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,82 @@
+<div class="modal-overlay" id="userModal" style="display:none;">
+    <div class="modal" style="max-width:520px;">
+        <div class="modal-header">
+            <h3 id="userModalTitle">Nuevo Usuario</h3>
+            <button class="modal-close" id="userModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="userForm">
+                <input type="hidden" id="userId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username">Username*</label>
+                        <input type="text" id="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password*</label>
+                        <input type="password" id="password" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="role">Rol*</label>
+                        <select id="role" required>
+                            <option value="administrador">Administrador</option>
+                            <option value="directivo">Directivo</option>
+                            <option value="secretaria">Secretaria</option>
+                            <option value="docente">Docente</option>
+                            <option value="padre">Padre</option>
+                            <option value="alumno">Alumno</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="activo">Activo</label>
+                        <select id="activo">
+                            <option value="1">Sí</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row" id="specialPermissionsRow" style="display: none;">
+                    <div class="form-group full-width">
+                        <label>Permisos Especiales:</label>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="permisoMatricula">
+                            <label class="form-check-label" for="permisoMatricula">Permitir gestión de Matrículas (Solo
+                                para Docentes/Secretarias)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row" id="sedeAssignmentRow" style="display: none;">
+                    <div class="form-group full-width">
+                        <label for="idSedeAdministra">Sede Administrativa</label>
+                        <select id="idSedeAdministra">
+                            <option value="">Ninguna Sede Asignada</option>
+                        </select>
+                        <small class="text-muted" style="font-size: 0.8em; margin-top: 4px; display: block;">
+                            Asigna una sede para que el usuario (Directivo/Admin/Secretaria) pueda filtrar datos y
+                            reportes.
+                        </small>
+                    </div>
+                </div>
+                <div class="form-row" id="docenteAssignmentRow" style="display: none;">
+                    <div class="form-group full-width">
+                        <label for="idDocente">Docente Asociado*</label>
+                        <select id="idDocente">
+                            <option value="">Seleccione Docente</option>
+                        </select>
+                        <small class="text-muted" style="font-size: 0.8em; margin-top: 4px; display: block;">
+                            Asigna el usuario a un profesor registrado para habilitar el filtro de calificaciones.
+                        </small>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="userModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveUserBtn">Guardar Usuario</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="modal-overlay" id="institutionModal">
+    <div class="modal" style="max-width: 650px;">
+        <div class="modal-header">
+            <h3 id="institutionModalTitle">Nueva Institución</h3>
+            <button class="modal-close" id="institutionModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="institutionForm">
+                <input type="hidden" id="institutionId">
+                <input type="hidden" id="logoColegioBase64">
+                <input type="hidden" id="logoColombiaBase64">
+
+                <h4>Información General</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="institutionName">Nombre de la Institución*</label>
+                        <input type="text" id="institutionName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="institutionNit">NIT</label>
+                        <input type="text" id="institutionNit">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="institutionAddress">Dirección</label>
+                        <input type="text" id="institutionAddress">
+                    </div>
+                    <div class="form-group">
+                        <label for="institutionPhone">Teléfono</label>
+                        <input type="tel" id="institutionPhone">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="institutionEmail">Email</label>
+                        <input type="email" id="institutionEmail">
+                    </div>
+                </div>
+
+                <hr>
+
+                <h4>Logos e Identidad</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="logoColegioUpload">Escudo del Colegio</label>
+                        <input type="file" id="logoColegioUpload" accept="image/png, image/jpeg"
+                            onchange="utils.handleLogoUpload(this, 'logoColegioBase64', 'logoColegioPreview')">
+                        <small class="text-muted">Max. 1MB. PNG o JPG.</small>
+                        <div id="logoColegioPreview"
+                            style="margin-top: 10px; max-width: 150px; border: 1px dashed #ccc; padding: 5px;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="logoColombiaUpload">Escudo Nacional (Colombia)</label>
+                        <input type="file" id="logoColombiaUpload" accept="image/png, image/jpeg"
+                            onchange="utils.handleLogoUpload(this, 'logoColombiaBase64', 'logoColombiaPreview')">
+                        <small class="text-muted">Max. 1MB. PNG o JPG.</small>
+                        <div id="logoColombiaPreview"
+                            style="margin-top: 10px; max-width: 150px; border: 1px dashed #ccc; padding: 5px;">
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="institutionModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveInstitutionBtn">Guardar</button>
+        </div>
+    </div>
+</div>

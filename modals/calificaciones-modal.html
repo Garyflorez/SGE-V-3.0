@@ -1,0 +1,72 @@
+<div class="modal-overlay" id="gradeRegistrationModal" style="display:none;">
+    <div class="modal" style="max-width:600px;">
+        <div class="modal-header">
+            <h3 id="registrationModalTitle">Registrar Calificación</h3>
+            <button class="modal-close" id="registrationModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="gradeRegistrationForm">
+                <input type="hidden" id="gradeRegistrationId">
+
+                <div class="form-section">
+                    <div class="form-group full-width">
+                        <label>Usuario / Docente</label>
+                        <p id="regDocenteName" style="font-weight: bold; margin-top: 5px; color: #0b5cff;">Cargando...
+                        </p>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="regClassroomId">Salón Asignado*</label>
+                        <select id="regClassroomId" required>
+                            <option value="">Seleccione Salón</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="regStudentId">Estudiante a Calificar*</label>
+                        <select id="regStudentId" required disabled>
+                            <option value="">Seleccione un Salón primero</option>
+                        </select>
+                        <small class="text-muted" style="margin-top: 5px;">Selecciona un estudiante para asignar la
+                            nota.</small>
+                    </div>
+                </div>
+
+                <div id="gradeInputsSection"
+                    style="margin-top: 15px; padding: 15px; border-top: 1px dashed #ddd; background: #f9f9f9; border-radius: 4px; display: none;">
+                    <h4>Asignar Nota</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="regSubjectId">Materia Dictada*</label>
+                            <select id="regSubjectId" required disabled>
+                                <option value="">Esperando materias...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="regPeriodId">Período*</label>
+                            <select id="regPeriodId" required>
+                                <option value="">Seleccione Período</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="regGradeValue">Nota* (0.0 a 5.0)</label>
+                            <input type="number" id="regGradeValue" step="0.1" min="0" max="5.0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="regObservation">Observación (Opcional)</label>
+                            <input type="text" id="regObservation" maxlength="255">
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="registrationModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveGradeRegistrationBtn">Guardar Calificación</button>
+        </div>
+    </div>
+</div>

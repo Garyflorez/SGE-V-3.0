@@ -1,0 +1,59 @@
+<div class="modal-overlay" id="calificacionRegistrationModal" style="display:none;">
+    <div class="modal" style="max-width:550px;">
+        <div class="modal-header">
+            <h3 id="calificacionModalTitle">Registrar Calificación</h3>
+            <button class="modal-close" id="calificacionModalClose">×</button>
+        </div>
+        <div class="modal-body">
+            <form id="calificacionModalForm">
+                <input type="hidden" id="calificacionId">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="calificacionIdSalon">Salón/Clase*</label>
+                        <select id="calificacionIdSalon" required>
+                            <option value="">-- Seleccione Salón --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="calificacionIdPeriodo">Período*</label>
+                        <select id="calificacionIdPeriodo" required>
+                            <option value="">-- Seleccione Período --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="calificacionIdEstudiante">Estudiante*</label>
+                    <select id="calificacionIdEstudiante" required disabled>
+                        <option value="">-- Seleccione Salón primero --</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="calificacionIdMateria">Materia*</label>
+                        <select id="calificacionIdMateria" required disabled>
+                            <option value="">-- Seleccione Salón primero --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="calificacionNota">Nota*</label>
+                        <input type="number" id="calificacionNota" step="0.1" min="0.0" max="5.0" required>
+                        <small class="text-muted">Rango: 0.0 a 5.0</small>
+                    </div>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="calificacionDescripcion">Descripción / Observaciones</label>
+                    <textarea id="calificacionDescripcion" rows="3"></textarea>
+                </div>
+
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="calificacionModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveCalificacionBtn">Guardar Calificación</button>
+        </div>
+    </div>
+</div>

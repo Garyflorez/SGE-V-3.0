@@ -1,0 +1,169 @@
+<div class="modal-overlay" id="studentModal" style="display:none;">
+    <div class="modal" style="max-width: 900px;">
+        <div class="modal-header">
+            <h3 id="studentModalTitle">Nueva Matrícula</h3>
+            <button class="modal-close" id="studentModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="studentForm">
+                <input type="hidden" id="studentId">
+
+                <h4>Datos del Estudiante</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentFirstName">Primer Nombre*</label>
+                        <input type="text" id="studentFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentSecondName">Segundo Nombre</label>
+                        <input type="text" id="studentSecondName">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentFirstLastName">Primer Apellido*</label>
+                        <input type="text" id="studentFirstLastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentSecondLastName">Segundo Apellido</label>
+                        <input type="text" id="studentSecondLastName">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentDocType">Tipo Documento*</label>
+                        <select id="studentDocType" required>
+                            <option value="T.I.">Tarjeta de Identidad (T.I.)</option>
+                            <option value="R.C.">Registro Civil (R.C.)</option>
+                            <option value="C.E.">Cédula de Extranjería (C.E.)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentDocNumber">Número Documento*</label>
+                        <input type="text" id="studentDocNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentBirthDate">Fecha Nacimiento*</label>
+                        <input type="date" id="studentBirthDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentGender">Género</label>
+                        <select id="studentGender">
+                            <option value="">Seleccionar</option>
+                            <option value="M">Masculino</option>
+                            <option value="F">Femenino</option>
+                            <option value="O">Otro</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentPhone">Teléfono</label>
+                        <input type="tel" id="studentPhone">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="studentAddress">Dirección Residencia</label>
+                        <input type="text" id="studentAddress">
+                    </div>
+                </div>
+
+                <hr>
+                <h4>Información Uniforme</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentUniformSize">Talla Uniforme</label>
+                        <input type="text" id="studentUniformSize">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentShoeSize">Talla Calzado</label>
+                        <input type="text" id="studentShoeSize">
+                    </div>
+                </div>
+
+                <hr>
+                <h4>Datos de Matrícula</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentGrade">Grado a Matricular*</label>
+                        <select id="studentGrade" required>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="enrollmentYear">Año Escolar*</label>
+                        <select id="enrollmentYear" required>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentClassroom">Salón Asignado*</label>
+                        <select id="studentClassroom" required disabled>
+                            <option value="">Seleccione Grado primero</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentStatus">Estado Matrícula*</label>
+                        <select id="studentStatus" required>
+                            <option value="Activa">Activa</option>
+                            <option value="Retirado">Retirado</option>
+                            <option value="Pendiente">Pendiente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr>
+                <h4>Datos de Acudiente (Opcional)</h4>
+                <div id="acudienteSection">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="acudienteName">Nombre Acudiente</label>
+                            <input type="text" id="acudienteName">
+                        </div>
+                        <div class="form-group">
+                            <label for="acudienteRelationship">Parentesco</label>
+                            <select id="acudienteRelationship">
+                                <option value="">Seleccionar</option>
+                                <option value="Padre">Padre</option>
+                                <option value="Madre">Madre</option>
+                                <option value="Tío">Tío</option>
+                                <option value="Tía">Tía</option>
+                                <option value="Primo">Primo</option>
+                                <option value="Prima">Prima</option>
+                                <option value="Hermano">Hermano</option>
+                                <option value="Hermana">Hermana</option>
+                                <option value="Abuelo">Abuelo</option>
+                                <option value="Abuela">Abuela</option>
+                                <option value="Tutor Legal">Tutor Legal</option>
+                                <option value="Otro Familiar">Otro Familiar</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="acudienteDocType">Tipo Documento</label>
+                            <select id="acudienteDocType">
+                                <option value="C.C.">C.C.</option>
+                                <option value="C.E.">C.E.</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="acudienteDocNumber">Número Documento</label>
+                            <input type="text" id="acudienteDocNumber">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="acudientePhone">Teléfono</label>
+                            <input type="tel" id="acudientePhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="acudienteAddress">Dirección Residencia</label>
+                            <input type="text" id="acudienteAddress">
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="studentModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveStudentBtn">Guardar Matrícula</button>
+        </div>
+    </div>
+</div>

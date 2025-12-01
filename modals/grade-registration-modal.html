@@ -1,0 +1,75 @@
+<div class="modal-overlay" id="gradeModal">
+    <div class="modal" style="max-width: 650px;">
+        <div class="modal-header">
+            <h3 id="gradeModalTitle">Registrar Calificación</h3>
+            <button class="modal-close" id="gradeModalClose">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <form id="gradeForm">
+                <input type="hidden" id="gradeId">
+
+                <div class="alert alert-info"
+                    style="background: #e3f2fd; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9em; color: #0d47a1; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Seleccione primero el <strong>Salón</strong> para cargar las materias y estudiantes
+                        correspondientes.</span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gradeClassroom">Salón*</label>
+                        <select id="gradeClassroom" required>
+                            <option value="">Cargando salones...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gradeSubject">Materia Asignada*</label>
+                        <select id="gradeSubject" required disabled>
+                            <option value="">Seleccione Salón primero</option>
+                        </select>
+                        <small class="text-muted" style="font-size: 0.8em; margin-top: 4px; display: block;">
+                            Solo muestra materias con docente asignado.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gradePeriod">Período Académico*</label>
+                        <select id="gradePeriod" required>
+                            <option value="">Cargando períodos...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gradeStudent">Estudiante*</label>
+                        <select id="gradeStudent" required disabled>
+                            <option value="">Esperando selección de salón...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gradeValue">Nota (0.0 - 5.0)*</label>
+                        <input type="number" id="gradeValue" required min="0" max="5" step="0.1" placeholder="Ej: 4.5">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gradeObs">Observaciones</label>
+                        <textarea id="gradeObs" rows="2" placeholder="Opcional: Fortalezas, debilidades..."></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="gradeModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveGradeBtn">Guardar Calificación</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,55 @@
+<div class="modal-overlay" id="assignmentModal">
+    <div class="modal" style="max-width: 650px;">
+        <div class="modal-header">
+            <h3 id="assignmentModalTitle">Nueva Asignación</h3>
+            <button class="modal-close" id="assignmentModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="assignmentForm">
+                <input type="hidden" id="assignmentId">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="assignmentSchoolYearSelect">Año Escolar*</label>
+                        <select id="assignmentSchoolYearSelect" required>
+                            <option value="">Seleccione Año Escolar</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="assignmentTeacherSelect">Docente*</label>
+                        <select id="assignmentTeacherSelect" required>
+                            <option value="">Seleccione Docente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="assignmentClassroomSelect">Salón*</label>
+                        <select id="assignmentClassroomSelect" required>
+                            <option value="">Seleccione Salón</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assignmentSubjectSelect">Materia(s) a Impartir*</label>
+                        <select id="assignmentSubjectSelect" multiple required
+                            style="height: 120px; padding: 5px; overflow-y: auto;">
+                            <option value="">Seleccione Salón primero</option>
+                        </select>
+                        <small class="text-muted" style="font-size: 0.8em; margin-top: 5px; display: block;">
+                            <i class="fas fa-mouse-pointer"></i> Use **Ctrl** o **Cmd** para seleccionar varias
+                            materias.
+                        </small>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="assignmentModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveAssignmentBtn">Guardar Asignación</button>
+        </div>
+    </div>
+</div>

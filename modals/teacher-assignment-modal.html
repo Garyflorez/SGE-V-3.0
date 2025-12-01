@@ -1,0 +1,52 @@
+<div class="modal-overlay" id="teacherAssignmentModal">
+    <div class="modal" style="max-width: 800px;">
+        <div class="modal-header">
+            <h3 id="teacherAssignmentModalTitle">Asignaciones de:</h3>
+            <button class="modal-close" id="teacherAssignmentModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h4>Añadir Nueva Asignación</h4>
+            <form id="teacherAssignmentForm">
+                <input type="hidden" id="assignmentTeacherId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="assignmentSchoolYear">Año Escolar*</label>
+                        <select id="assignmentSchoolYear" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assignmentClassroom">Salón*</label>
+                        <select id="assignmentClassroom" required>
+                            <option value="">Seleccione un salón...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assignmentSubject">Materia*</label>
+                        <select id="assignmentSubject" required>
+                            <option value="">Seleccione un salón primero...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding: 15px 0 0 0; border: none;">
+                    <button type="submit" class="btn-primary" id="saveTeacherAssignmentBtn">Guardar
+                        Asignación</button>
+                </div>
+            </form>
+            <hr style="margin: 20px 0;">
+            <h4>Asignaciones Actuales</h4>
+            <div class="table-container" style="max-height: 250px; overflow-y: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Año Escolar</th>
+                            <th>Salón</th>
+                            <th>Materia</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherAssignmentsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

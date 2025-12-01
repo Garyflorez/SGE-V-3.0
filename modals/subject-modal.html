@@ -1,0 +1,27 @@
+<div class="modal-overlay" id="subjectModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="subjectModalTitle">Nueva Materia</h3>
+            <button class="modal-close" id="subjectModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="subjectForm">
+                <input type="hidden" id="subjectId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="subjectName">Nombre de la Materia* (ej: Matemáticas)</label>
+                        <input type="text" id="subjectName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subjectCode">Código (Opcional)</label>
+                        <input type="text" id="subjectCode">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="subjectModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveSubjectBtn">Guardar Materia</button>
+        </div>
+    </div>
+</div>

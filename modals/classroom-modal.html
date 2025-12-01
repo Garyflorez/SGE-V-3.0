@@ -1,0 +1,63 @@
+<div class="modal-overlay" id="classroomModal">
+    <div class="modal" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3 id="classroomModalTitle">Nuevo Salón</h3>
+            <button class="modal-close" id="classroomModalClose">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <form id="classroomForm">
+                <input type="hidden" id="classroomId">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="classroomName">Nombre del Salón*</label>
+                        <input type="text" id="classroomName" required placeholder="Ej: 11-A, Aula Múltiple">
+                    </div>
+                    <div class="form-group">
+                        <label for="classroomCapacity">Capacidad*</label>
+                        <input type="number" id="classroomCapacity" required min="1" placeholder="Ej: 35">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="classroomGrade">Grados Asociados*</label>
+                        <select id="classroomGrade" multiple required
+                            style="height: 120px; padding: 5px; overflow-y: auto;">
+                            <option value="">Cargando grados...</option>
+                        </select>
+                        <small
+                            style="color: #666; font-size: 0.8em; display: block; margin-top: 5px; line-height: 1.4;">
+                            <i class="fas fa-mouse-pointer"></i> Mantén presionada la tecla <strong>Ctrl</strong>
+                            (Windows) o <strong>Cmd</strong> (Mac) para seleccionar varios grados.
+                        </small>
+                    </div>
+
+                    <div class="form-group" style="flex: 1;">
+                        <label for="classroomSede">Sede*</label>
+                        <select id="classroomSede" required>
+                            <option value="">Cargando sedes...</option>
+                        </select>
+
+                        <div style="margin-top: 15px;">
+                            <label for="classroomDirector">Director de Grupo</label>
+                            <select id="classroomDirector">
+                                <option value="">Sin director asignado</option>
+                            </select>
+                            <small style="color: #888; font-size: 0.8em;">
+                                Opcional. Solo docentes activos.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="classroomModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveClassroomBtn">Guardar Salón</button>
+        </div>
+    </div>
+</div>

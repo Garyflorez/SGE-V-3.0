@@ -1,0 +1,85 @@
+<div class="modal-overlay" id="teacherModal" style="display:none;">
+    <div class="modal" style="max-width:650px;">
+        <div class="modal-header">
+            <h3 id="teacherModalTitle">Nuevo Docente</h3>
+            <button class="modal-close" id="teacherModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="teacherForm">
+                <input type="hidden" id="teacherId">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherFirstName">Primer Nombre*</label>
+                        <input type="text" id="teacherFirstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherSecondName">Segundo Nombre</label>
+                        <input type="text" id="teacherSecondName">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherFirstLastName">Primer Apellido*</label>
+                        <input type="text" id="teacherFirstLastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherSecondLastName">Segundo Apellido</label>
+                        <input type="text" id="teacherSecondLastName">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherDocType">Tipo Documento*</label>
+                        <select id="teacherDocType" required>
+                            <option value="C.C.">Cédula de Ciudadanía (C.C.)</option>
+                            <option value="T.I.">Tarjeta de Identidad (T.I.)</option>
+                            <option value="C.E.">Cédula de Extranjería (C.E.)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherDocNumber">Número Documento*</label>
+                        <input type="text" id="teacherDocNumber" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherEspecialidad">Especialidad*</label>
+                        <select id="teacherEspecialidad" required>
+                            <option value="">Seleccione especialidad</option>
+                            <option value="Docente de primaria">Docente de primaria</option>
+                            <option value="Docente de sede educativa">Docente de sede educativa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherVinculacionType">Tipo Vinculación*</label>
+                        <select id="teacherVinculacionType">
+                            <option value="Planta">Planta</option>
+                            <option value="Contrato">Contrato</option>
+                            <option value="Planta Oficial">Planta Oficial</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teacherPhone">Teléfono</label>
+                        <input type="tel" id="teacherPhone">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherEmail">Email</label>
+                        <input type="email" id="teacherEmail">
+                    </div>
+                </div>
+
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="teacherModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveTeacherBtn">Guardar Docente</button>
+        </div>
+    </div>
+</div>

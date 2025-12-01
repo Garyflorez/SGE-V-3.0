@@ -1,0 +1,46 @@
+<div class="modal-overlay" id="gradeModal" style="display:none;">
+    <div class="modal" style="max-width:550px;">
+        <div class="modal-header">
+            <h3 id="gradeModalTitle">Nuevo Grado</h3>
+            <button class="modal-close" id="gradeModalClose">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="gradeModalForm"> <input type="hidden" id="gradeModalId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gradeName">Nombre del Grado*</label>
+                        <input type="text" id="gradeName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gradeLevel">Nivel</label>
+                        <input type="text" id="gradeLevel">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="idGradeSubjects">Materias Asignadas</label>
+                        <select id="idGradeSubjects" multiple size="6">
+                        </select>
+                        <small class="text-muted" style="margin-top: 5px;">
+                            Mantén presionada la tecla Ctrl/Cmd para seleccionar múltiples materias.
+                        </small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label for="gradeActivo">Activo</label>
+                        <select id="gradeActivo">
+                            <option value="1">Sí</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary modal-cancel" id="gradeModalCancel">Cancelar</button>
+            <button class="btn-primary" id="saveGradeBtn">Guardar Grado</button>
+        </div>
+    </div>
+</div>
