@@ -59,6 +59,10 @@ function renderReportsLayout(container) {
                         <button onclick="printReport()" class="btn-primary" style="width:100%; margin-top:auto; display:flex; justify-content:center; align-items:center; gap:8px;">
                             <i class="fas fa-print"></i> Imprimir Boletín
                         </button>
+
+                        <button onclick="printAllStudentsBulletins()" class="btn-secondary" style="width:100%; margin-top:10px; display:flex; justify-content:center; align-items:center; gap:8px;">
+                            <i class="fas fa-layer-group"></i> Imprimir Todo el Salón
+                        </button>
                     </aside>
 
                     <div class="boletin-preview-area">
@@ -415,90 +419,14 @@ window.loadStudentBulletin = function (studentId, element) {
     paper.innerHTML = '<div style="text-align:center; padding:50px;">Cargando datos...</div>';
 
     try {
-        // A. Obtener datos del estudiante e institución
-        const studentInfo = window.executeQuery(`
-            SELECT 
-                e.*, 
-                g.nombre as grado, 
-                s.nombre as salon,
-                d.primer_nombre as dir_nombre,    
-                d.primer_apellido as dir_apellido,
-                i.nombre as institucion, i.nit, i.email as email_inst,
-                i.logo_colombia,                  
-                i.logo_colegio                    
-            FROM estudiantes e
-            JOIN matriculas m ON e.id = m.id_estudiante
-            JOIN salones s ON m.id_salon = s.id
-            JOIN docentes d ON s.id_docente_director = d.id
-            JOIN grados g ON m.id_grado = g.id
-            JOIN sedes sd ON s.id_sede = sd.id
-            JOIN instituciones i ON sd.id_institucion = i.id
-            WHERE e.id = ? AND m.estado = 'Activa'
-        `, [studentId])[0];
+        const data = getStudentBulletinData(studentId);
 
-        if (!studentInfo) {
+        if (!data) {
             paper.innerHTML = '<div style="color:red; text-align:center;">Error: No se encontró la información completa de la matrícula. Verifica que el salón tenga un Director de Grupo asignado.</div>';
             return;
         }
 
-        // B. Obtener calificaciones y transformarlas (Pivote)
-        const gradesData = window.executeQuery(`
-            SELECT 
-                m.nombre as materia,
-                p.nombre as periodo,
-                c.valor,
-                c.observaciones
-            FROM calificaciones c
-            JOIN materias m ON c.id_materia = m.id
-            JOIN periodos p ON c.id_periodo = p.id
-            WHERE c.id_estudiante = ?
-            ORDER BY m.nombre, p.numero
-        `, [studentId]);
-
-        const pivotGrades = {};
-
-        const allSubjects = window.executeQuery(`
-            SELECT m.nombre FROM materias m 
-            JOIN grados_materias gm ON m.id = gm.id_materia 
-            JOIN matriculas mat ON mat.id_grado = gm.id_grado
-            WHERE mat.id_estudiante = ? AND m.activo = 1
-        `, [studentId]);
-
-        allSubjects.forEach(sub => {
-            pivotGrades[sub.nombre] = { p1: '0.0', p2: '0.0', p3: '0.0', final: 0, count: 0 };
-        });
-
-        gradesData.forEach(row => {
-            if (!pivotGrades[row.materia]) {
-                pivotGrades[row.materia] = { p1: '0.0', p2: '0.0', p3: '0.0', final: 0, count: 0 };
-            }
-
-            const pName = row.periodo.toLowerCase();
-            let pKey = '';
-            if (pName.includes('prim') || pName.includes('1')) pKey = 'p1';
-            else if (pName.includes('seg') || pName.includes('2')) pKey = 'p2';
-            else if (pName.includes('ter') || pName.includes('3')) pKey = 'p3';
-
-            if (pKey) {
-                const valor = parseFloat(row.valor) || 0;
-                pivotGrades[row.materia][pKey] = valor.toFixed(1);
-                pivotGrades[row.materia].final += valor;
-                pivotGrades[row.materia].count++;
-            }
-        });
-
-        // Calcular definitivas
-        Object.keys(pivotGrades).forEach(materia => {
-            const data = pivotGrades[materia];
-            if (data.count > 0) {
-                data.final = (data.final / data.count).toFixed(1);
-            } else {
-                data.final = '0.0';
-            }
-        });
-
-        // C. Renderizar HTML
-        renderPaperSheet(paper, studentInfo, pivotGrades);
+        renderPaperSheet(paper, data.info, data.pivotGrades);
 
     } catch (e) {
         console.error("Error generando boletín:", e);
@@ -506,7 +434,103 @@ window.loadStudentBulletin = function (studentId, element) {
     }
 };
 
+/**
+ * Obtiene y procesa todos los datos necesarios para el boletín de un estudiante.
+ * Devuelve { info, pivotGrades } o null si no hay matrícula activa completa.
+ */
+function getStudentBulletinData(studentId) {
+    // A. Obtener datos del estudiante e institución
+    const studentInfo = window.executeQuery(`
+        SELECT 
+            e.*, 
+            g.nombre as grado, 
+            s.nombre as salon,
+            d.primer_nombre as dir_nombre,    
+            d.primer_apellido as dir_apellido,
+            i.nombre as institucion, i.nit, i.email as email_inst,
+            i.logo_colombia,                  
+            i.logo_colegio                    
+        FROM estudiantes e
+        JOIN matriculas m ON e.id = m.id_estudiante
+        JOIN salones s ON m.id_salon = s.id
+        JOIN docentes d ON s.id_docente_director = d.id
+        JOIN grados g ON m.id_grado = g.id
+        JOIN sedes sd ON s.id_sede = sd.id
+        JOIN instituciones i ON sd.id_institucion = i.id
+        WHERE e.id = ? AND m.estado = 'Activa'
+    `, [studentId])[0];
+
+    if (!studentInfo) {
+        return null;
+    }
+
+    // B. Obtener calificaciones y transformarlas (Pivote)
+    const gradesData = window.executeQuery(`
+        SELECT 
+            m.nombre as materia,
+            p.nombre as periodo,
+            c.valor,
+            c.observaciones
+        FROM calificaciones c
+        JOIN materias m ON c.id_materia = m.id
+        JOIN periodos p ON c.id_periodo = p.id
+        WHERE c.id_estudiante = ?
+        ORDER BY m.nombre, p.numero
+    `, [studentId]);
+
+    const pivotGrades = {};
+
+    const allSubjects = window.executeQuery(`
+        SELECT m.nombre FROM materias m 
+        JOIN grados_materias gm ON m.id = gm.id_materia 
+        JOIN matriculas mat ON mat.id_grado = gm.id_grado
+        WHERE mat.id_estudiante = ? AND m.activo = 1
+    `, [studentId]);
+
+    allSubjects.forEach(sub => {
+        pivotGrades[sub.nombre] = { p1: '0.0', p2: '0.0', p3: '0.0', final: 0, count: 0 };
+    });
+
+    gradesData.forEach(row => {
+        if (!pivotGrades[row.materia]) {
+            pivotGrades[row.materia] = { p1: '0.0', p2: '0.0', p3: '0.0', final: 0, count: 0 };
+        }
+
+        const pName = row.periodo.toLowerCase();
+        let pKey = '';
+        if (pName.includes('prim') || pName.includes('1')) pKey = 'p1';
+        else if (pName.includes('seg') || pName.includes('2')) pKey = 'p2';
+        else if (pName.includes('ter') || pName.includes('3')) pKey = 'p3';
+
+        if (pKey) {
+            const valor = parseFloat(row.valor) || 0;
+            pivotGrades[row.materia][pKey] = valor.toFixed(1);
+            pivotGrades[row.materia].final += valor;
+            pivotGrades[row.materia].count++;
+        }
+    });
+
+    // Calcular definitivas
+    Object.keys(pivotGrades).forEach(materia => {
+        const data = pivotGrades[materia];
+        if (data.count > 0) {
+            data.final = (data.final / data.count).toFixed(1);
+        } else {
+            data.final = '0.0';
+        }
+    });
+
+    return { info: studentInfo, pivotGrades };
+}
+
 function renderPaperSheet(container, info, grades) {
+    container.innerHTML = getPaperSheetHTML(info, grades);
+}
+
+/**
+ * Construye y devuelve el HTML de una hoja de boletín (sin insertarlo en el DOM).
+ */
+function getPaperSheetHTML(info, grades) {
     const today = new Date().toLocaleDateString();
 
     const renderLogo = (logoSource, altText) => {
@@ -549,7 +573,7 @@ function renderPaperSheet(container, info, grades) {
         `;
     });
 
-    container.innerHTML = `
+    return `
         <div class="report-header">
             <div class="escudo-box">
                 ${logoColombiaHtml}
@@ -638,6 +662,131 @@ window.printReport = function () {
     }
     window.print();
 };
+
+/**
+ * Genera los boletines de TODOS los estudiantes del grado/salón seleccionado
+ * en un único documento (un solo PDF), con un salto de página por estudiante.
+ */
+window.printAllStudentsBulletins = function () {
+    if (!selectedGradeId) {
+        window.showMessage('Selecciona un grado/salón primero para generar todos los boletines', 'warning');
+        return;
+    }
+
+    try {
+        const students = window.executeQuery(`
+            SELECT e.id, e.primer_nombre, e.primer_apellido 
+            FROM estudiantes e
+            JOIN matriculas m ON e.id = m.id_estudiante
+            WHERE m.id_grado = ? AND m.estado = 'Activa' AND e.activo = 1
+            ORDER BY e.primer_apellido, e.primer_nombre
+        `, [selectedGradeId]);
+
+        if (!students || students.length === 0) {
+            window.showMessage('No hay estudiantes matriculados en este grado/salón', 'warning');
+            return;
+        }
+
+        let sheetsHtml = '';
+        let generated = 0;
+        const omitted = [];
+
+        students.forEach(st => {
+            const data = getStudentBulletinData(st.id);
+            if (data) {
+                sheetsHtml += `<div class="paper-sheet">${getPaperSheetHTML(data.info, data.pivotGrades)}</div>`;
+                generated++;
+            } else {
+                omitted.push(`${st.primer_apellido} ${st.primer_nombre}`);
+            }
+        });
+
+        if (generated === 0) {
+            window.showMessage('No se pudo generar ningún boletín. Verifica que los salones tengan Director de Grupo asignado.', 'error');
+            return;
+        }
+
+        openBulletinsPrintWindow(sheetsHtml);
+
+        let msg = `Generando ${generated} boletín(es) en un solo documento...`;
+        if (omitted.length > 0) {
+            msg += ` Se omitieron ${omitted.length} sin matrícula completa.`;
+        }
+        window.showMessage(msg, 'success', 4000);
+
+    } catch (e) {
+        console.error("Error generando boletines grupales:", e);
+        window.showMessage('Error al generar los boletines del salón. Revisa la consola.', 'error');
+    }
+};
+
+/**
+ * Abre una ventana nueva con todos los boletines y lanza la impresión.
+ * Reutiliza los estilos del documento actual y fuerza un salto de página por hoja.
+ */
+function openBulletinsPrintWindow(sheetsHtml) {
+    const win = window.open('', '_blank');
+    if (!win) {
+        window.showMessage('El navegador bloqueó la ventana de impresión. Permite las ventanas emergentes e inténtalo de nuevo.', 'warning', 5000);
+        return;
+    }
+
+    // Clonar las hojas de estilo / estilos del documento para conservar el formato del boletín
+    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+        .map(node => node.outerHTML)
+        .join('\n');
+
+    // Estilos de impresión propios: anulan las reglas de @media print del documento
+    // original (que posicionan una sola .paper-sheet en absoluto) para permitir varias hojas.
+    const printOverrides = `
+        <style>
+            html, body { margin: 0; padding: 0; background: #fff; }
+            .reports-container { display: block !important; height: auto !important; }
+            .paper-sheet {
+                position: static !important;
+                box-shadow: none !important;
+                margin: 0 auto !important;
+                page-break-after: always;
+            }
+            .paper-sheet:last-child { page-break-after: auto; }
+            @media print {
+                body * { visibility: visible !important; }
+                .paper-sheet {
+                    position: static !important;
+                    left: auto !important;
+                    top: auto !important;
+                    width: 100% !important;
+                    page-break-after: always;
+                }
+                .paper-sheet:last-child { page-break-after: auto; }
+            }
+        </style>
+    `;
+
+    win.document.write(`
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="utf-8">
+            <title>Boletines del Salón</title>
+            ${styles}
+            ${printOverrides}
+        </head>
+        <body>
+            <div class="reports-container">
+                ${sheetsHtml}
+            </div>
+        </body>
+        </html>
+    `);
+    win.document.close();
+    win.focus();
+
+    // Esperar a que carguen logos/imágenes antes de imprimir
+    setTimeout(() => {
+        win.print();
+    }, 600);
+}
 
 function updateDashboardStats() {
     try {
